@@ -1,29 +1,18 @@
 # README #
 
-This README would normally document whatever steps are necessary to get your application up and running.
-
-### What is this repository for? ###
-
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+Demonstration Project «Notes» was written in Pure JavaScript.
 
 ### How do I get set up? ###
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+Prerequisite: Internet connection is required
 
-### Contribution guidelines ###
+* Clone repository
+* Navigate to the project root directory
+* Serve files of the Project with simple HTTP Server `python3 -m http.server`
+* Open Browser at `http://localhost:8000`
 
-* Writing tests
-* Code review
-* Other guidelines
 
-### Who do I talk to? ###
+### Application screenshots ###
 
-* Repo owner or admin
-* Other community or team contact
+![](./images/1.png)
+![](./images/2.png)

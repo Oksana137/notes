@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" href="css/style.css">
+		<title>Notes</title>
+	</head>
+	<body>
+		<header>
+			<div class="loggo">
+			</div>
+		</header>
+		<main>
+			<div class="content-container">
+				<div class="search-container">
+					<input class="search-input" type="text" placeholder="Search for notes">
+					<div class="search-icon">
+					</div>
+				</div>
+			</div>
+
+			<div class="categories-container">
+				<ul class="categories"> 
+					<li data-id="1" class="selected">All</li>
+					<li data-id="2">Important</li>
+					<li data-id="3">Lecture notes</li>
+					<li data-id="4">To do lists</li>
+					<li data-id="5">Shopping</li>
+				</ul>
+			</div>
+
+			<div class="content-container notes-container">
+				<!-- for Masonry: delete first element -> all in one column -->
+				<div class="note-container"> </div>
+			</div>
+
+			<div class="add-note-btn">
+			</div>
+
+			<div class="data-overlay">
+			</div>
+		</main>
+
+	 	<script src="https://unpkg.com/masonry-layout@4/dist/masonry.pkgd.min.js"></script>
+	 	<script src="https://cdn.jsdelivr.net/npm/fuse.js/dist/fuse.js"></script>
+	 	<script type="module" src="js/script.js"></script>
+	</body>
+</html>
