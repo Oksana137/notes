@@ -1,129 +1,100 @@
 export default class NotesView {
 	constructor() {
-		this.notesContainer = document.querySelector('.notes-container');
-		this.initMasonry();
-		this.colors = [{code: '1', color: '#D9E8FC'},
-		{code: '2', color: '#FFD8F4'},
-		{code: '3', color: '#FDE99D'},
-		{code: '4', color: '#B0E9CA'},
-		{code: '5', color: '#FFEADD'}];
+		this.container = document.querySelector('.notes-container');
+		this.emptyState = document.querySelector('.empty-state');
+		this.searchForm = document.querySelector('.search-container');
+		this.searchInput = this.searchForm.querySelector('.search-input');
+		this.categoryButtons = [...document.querySelectorAll('.categories button')];
+		this.addButton = document.querySelector('.add-note-btn');
+		this.category = '1';
+		this.query = '';
 
-		this.initCategories();	
-		this.initNoteCreation();
-		this.initSearch();
-	}
+		this.masonry = new window.Masonry(this.container, {
+			itemSelector: '.note-container',
+			columnWidth: '.grid-sizer',
+			gutter: 14,
+			transitionDuration: 0,
+		});
 
-	initMasonry() {
-		this.masonry = new Masonry(this.notesContainer, {
-  			itemSelector: '.note-container',
-  			columnWidth: '.note-container',
-  			gutter: 14
+		this.addButton.addEventListener('click', () => {
+			this.notesController.onCreateClick(this.addButton);
+		});
+
+		this.categoryButtons.forEach((button) => {
+			button.addEventListener('click', () => {
+				this.resetSearch();
+				this.selectCategory(button.dataset.id);
+				this.notesController.renderNotes();
+			});
+		});
+
+		this.searchForm.addEventListener('submit', (event) => {
+			event.preventDefault();
+			this.query = this.searchInput.value.trim();
+			this.selectCategory('1');
+			this.notesController.renderNotes();
+		});
+
+		this.searchInput.addEventListener('input', () => {
+			if (this.query && !this.searchInput.value.trim()) {
+				this.resetSearch();
+				this.notesController.renderNotes();
+			}
 		});
 	}
 
 	renderNotes(notes) {
-		this.notesContainer.innerHTML = '';
-		this.initMasonry();
-		notes.forEach((note) => this.renderNote(note));
-	}
-
-	initNoteCreation() {
-		let btn = document.querySelector('.add-note-btn');
-		btn.addEventListener('click', () => {
-			this.notesController.onCreateClick(this.category);
-		});
-	}
-
-	initSearch() {
-		this.search = false;
-		let search_input = document.querySelector('.search-input');
-		search_input.addEventListener('keypress', (e) => {
-			if (e.key === "Enter") {
-				this.search = true;
-				this.resetCategory();
-				document.querySelector('.categories li:first-child').classList.add('selected');
-				let str = e.currentTarget.value;
-				this.notesController.onSearchClick(str);
-			}
-		});
-	}
-
-	initCategories() {
-		this.category = 1;
-		let category_buttons = document.querySelectorAll('.categories li');
-		category_buttons.forEach((btn) => {
-			btn.addEventListener('click', (e) => {
-				this.resetSearch();
-				this.resetCategory();
-				e.currentTarget.classList.add('selected');
-				this.category = e.currentTarget.getAttribute('data-id');
-				this.notesController.onCategoryClick(this.category);
-			});
-		});
-	}
-
-	renderNote(note) {
-		let noteContainer = document.createElement('div');
-		noteContainer.classList.add('note-container');
-		noteContainer.dataset.index = note.id;
-
-		this.setContainerColor(noteContainer, note.color);
-
-		noteContainer.innerHTML = `
-			<div class="title">${this.prepareText(note.title)}</div>
-			<div class="text">${this.prepareText(note.text)}</div>`;
-
-		noteContainer.addEventListener('click', (e) => {
-			this.notesController.onNoteClick(e.currentTarget.dataset.index);
-		});
-
-		this.notesContainer.appendChild(noteContainer);
-		this.masonry.appended(noteContainer);
+		const focusedCard = document.activeElement.closest('.note-container');
+		const cards = notes.map((note) => this.createCard(note));
+		this.container.querySelectorAll('.note-container').forEach((card) => card.remove());
+		this.container.append(...cards);
+		this.masonry.reloadItems();
 		this.masonry.layout();
-	}
 
-	prepareText(str) {
-		return str.replace(/(\r\n|\r|\n)/g, '<br>');
-	}
+		this.emptyState.textContent = notes.length > 0 ? '' : this.query ? 'No matching notes.' : 'No notes yet.';
 
-	resetSearch() {
-		this.search = false;
-		document.querySelector('.search-input').value = '';
-	}
-
-	resetCategory() {
-		let selected_button = document.querySelector('.categories li.selected');
-		selected_button.classList.remove('selected');
-	}
-
-	resetAll() {
-		this.resetSearch();
-		this.resetCategory();
-		document.querySelector('.categories li:first-child').classList.add('selected');
-		this.notesController.renderNotes();
-	}
-
-	setContainerColor(container, color) {
-		if (color) {
-			let option = this.colors.find((option) => option.code == color);
-			if (option) {
-				container.style.backgroundColor = option.color;
-				container.dataset.color = option.code;
-			}
+		if (focusedCard) {
+			this.focusNote(focusedCard.dataset.index);
 		}
 	}
 
-	updateNote(note) {
-		let noteContainer = document.querySelector(`[data-index="${note.id}"]`);
-		noteContainer.querySelector('.title').innerHTML = this.prepareText(note.title);
-		noteContainer.querySelector('.text').innerHTML = this.prepareText(note.text);
-		this.setContainerColor(noteContainer, note.color);
-		this.masonry.layout();
+	createCard(note) {
+		const card = document.createElement('button');
+		card.type = 'button';
+		card.className = 'note-container';
+		card.dataset.index = note.id;
+		card.dataset.color = note.color ?? '1';
+
+		const title = document.createElement('span');
+		title.className = 'title';
+		title.textContent = note.title || 'Untitled';
+
+		const text = document.createElement('span');
+		text.className = 'text';
+		text.textContent = note.text;
+
+		card.append(title, text);
+		card.addEventListener('click', () => {
+			this.notesController.onNoteClick(note.id, card);
+		});
+		return card;
 	}
 
-	deleteNote(id) {
-		let noteContainer = document.querySelector(`[data-index="${id}"]`);
-		noteContainer.remove();
-		this.masonry.layout();	
+	focusNote(id) {
+		const card = this.container.querySelector(`[data-index="${id}"]`);
+		const target = card ?? this.addButton;
+		target.focus();
+	}
+
+	selectCategory(category) {
+		this.category = category;
+		this.categoryButtons.forEach((button) => {
+			button.setAttribute('aria-pressed', String(button.dataset.id === category));
+		});
+	}
+
+	resetSearch() {
+		this.query = '';
+		this.searchInput.value = '';
 	}
 }

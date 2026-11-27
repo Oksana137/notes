@@ -1,120 +1,107 @@
-import Note from './Note.js'
+import Note from './Note.js';
 
 export default class NoteEditView {
-	constructor() {
-		this.container = document.querySelector('.data-overlay');
+	constructor(notesView) {
+		this.notesView = notesView;
+		this.dialog = document.querySelector('.note-editing');
+		this.titleInput = this.dialog.querySelector('.title-txt-area');
+		this.textInput = this.dialog.querySelector('.txt-txt-area');
+		this.colorButtons = [...this.dialog.querySelectorAll('.color-palette button')];
+		this.deleteButton = this.dialog.querySelector('#delete');
+		this.error = this.dialog.querySelector('#editor-error');
+
+		this.dialog.querySelector('#cancel').addEventListener('click', () => this.dialog.close());
+		this.dialog.querySelector('#done').addEventListener('click', () => this.save());
+		this.deleteButton.addEventListener('click', () => this.delete());
+
+		this.dialog.addEventListener('close', () => {
+			if (this.trigger.isConnected) {
+				this.trigger.focus();
+			} else {
+				this.notesView.focusNote(this.note.id);
+			}
+		});
+
+		this.colorButtons.forEach((button) => {
+			button.addEventListener('click', () => this.selectColor(button.dataset.color));
+		});
+
+		[this.titleInput, this.textInput].forEach((input) => {
+			input.addEventListener('input', () => this.resizeTextarea(input));
+		});
+
+		this.titleInput.addEventListener('keydown', (event) => {
+			if (event.key === 'Enter' && !event.isComposing) {
+				event.preventDefault();
+				this.textInput.focus();
+			}
+		});
+
+		window.addEventListener('resize', () => {
+			if (this.dialog.open) {
+				this.resizeFields();
+			}
+		});
 	}
 
-	render(note) {
-		this.container.classList.add('show-popup');
-		this.container.innerHTML =  
-			`<div class="note-editing-container">
-				<div class="note-editing">
-					<div class="nav-bar">
-						<div class="back-container">
-							<div class="arrow"></div>
-							<a id="cancel" href='#'>Notes</a>
-						</div>
-						<div class="color-pallete">
-							<ul>
-								<li data-color="1" class="selected"></li>
-								<li data-color="2"></li>
-								<li data-color="3"></li>
-								<li data-color="4"></li>
-								<li data-color="5"></li>
-							<ul>
-						</div>
-						<div class="update-container">
-							<a id="done" href='#'>Done</a>
-							<div class="separator"></div>
-							<div id="delete"></div>
-						</div>
-					</div>
+	render(note, trigger) {
+		this.note = note;
+		this.trigger = trigger;
+		this.titleInput.value = note.title;
+		this.textInput.value = note.text;
+		this.deleteButton.hidden = note.id === null;
+		this.error.hidden = true;
 
-					<div class="note-content">
-						<textarea class="title-txt-area" rows="1" maxlength="100" placeholder="Untitled">${note.title}</textarea>
-						<textarea class="txt-txt-area" rows="1" maxlength="2000" placeholder="Please type the note...">${note.text}</textarea>
-					</div>	
-				<div>
-			</div>`;
+		const selected = this.colorButtons.find((button) => button.dataset.color === note.color);
+		this.selectColor((selected ?? this.colorButtons[0]).dataset.color);
+		this.dialog.showModal();
+		this.resizeFields();
+		this.dialog.scrollTop = 0;
+	}
 
-		this.initTitleTextArea();
-		this.initTextTextArea();
-
-		if (note.id) {
-			document.getElementById("delete").classList.add('show');	
-			document.querySelector(".separator").classList.add('show');
+	save() {
+		const note = new Note(this.note.id, this.titleInput.value, this.textInput.value, this.note.category, this.color);
+		try {
+			if (!this.noteEditController.onDoneClick(note)) {
+				this.showError('This note was deleted in another tab.');
+				return;
+			}
+		} catch {
+			this.showError('Could not save the note. Check your browser storage and try again.');
+			return;
 		}
-
-		document.getElementById("cancel").addEventListener("click", () => {
-			this.hide();
-		});
-
-		document.getElementById("done").addEventListener("click", () => {
-			let title_el = document.querySelector('.title-txt-area');
-			let text_el = document.querySelector('.txt-txt-area')
-			let updatedNote = new Note(note.id, title_el.value, text_el.value, note.category, note.color);
-			this.noteEditController.onDoneClick(updatedNote);
-			this.hide();
-		});
-
-		document.getElementById("delete").addEventListener("click", () => {
-			this.noteEditController.onDeleteClick(note.id);
-			this.hide();
-		});
-
-		this.initColorPallete(note);
+		this.dialog.close();
 	}
 
-	initColorPallete(note) {
-		let colorPallete = document.querySelector(".color-pallete");
-		let colorButtons = document.querySelectorAll(".color-pallete li");
-
-		colorButtons.forEach((btn) => {
-			btn.addEventListener('click', (e) => {
-				colorButtons.forEach((btn) => btn.classList.remove("selected"));
-				note.color = e.currentTarget.getAttribute("data-color");
-				e.currentTarget.classList.add("selected");
-			});	
-		});	
-
-		if (note.color) {
-			let btn = colorPallete.querySelector(`[data-color="${note.color}"]`);
-			btn.click();
+	delete() {
+		try {
+			this.noteEditController.onDeleteClick(this.note.id);
+		} catch {
+			this.showError('Could not delete the note. Check your browser storage and try again.');
+			return;
 		}
+		this.dialog.close();
 	}
 
-	initTitleTextArea() {
-		let el = document.querySelector('.title-txt-area');
-		this.resizeTextarea(el);
-		el.addEventListener('input', (e) => {
-			this.resizeTextarea(e.currentTarget)
-		});
-		el.addEventListener('keypress', this.crossOver);
+	showError(message) {
+		this.error.textContent = message;
+		this.error.hidden = false;
 	}
 
-	initTextTextArea() {
-		let el = document.querySelector('.txt-txt-area');
-		this.resizeTextarea(el);
-		el.addEventListener('input', (e) => {
-			this.resizeTextarea(e.currentTarget)
+	selectColor(color) {
+		this.color = color;
+		this.colorButtons.forEach((button) => {
+			button.setAttribute('aria-pressed', String(button.dataset.color === color));
 		});
 	}
 
-	hide() {
-		this.container.classList.remove('show-popup');
-		this.container.innerHTML = '';
+	resizeFields() {
+		this.resizeTextarea(this.titleInput);
+		this.resizeTextarea(this.textInput);
 	}
 
-	resizeTextarea(element) {
-		element.style.height = 'auto';
-    	element.style.height = (element.scrollHeight) + 'px';	
-	}
-
-	crossOver(event) {
-  		if (event.key === "Enter") {
-  			document.querySelector('.txt-txt-area').focus();
-  			event.preventDefault();
-  		}
+	resizeTextarea(input) {
+		input.style.height = 'auto';
+		input.style.height = `${input.scrollHeight}px`;
 	}
 }

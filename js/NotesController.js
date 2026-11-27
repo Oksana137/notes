@@ -1,57 +1,46 @@
-import NoteEditView from './NoteEditView.js';
-import NoteEditController from './NoteEditController.js';
-import Note from './Note.js'
+import Fuse from '../vendor/fuse.min.mjs';
+import Note from './Note.js';
 
 export default class NotesController {
-	constructor(notesMapper, notesView) {
+	constructor(notesMapper, notesView, noteEditView) {
 		this.notesMapper = notesMapper;
 		this.notesView = notesView;
-		this.notesView.notesController = this;
-	}	
-
-	renderNotes(category) {
-		let notes = category && category != 1 ? 
-			this.notesMapper.getNotesByCategory(category) :	
-			this.notesMapper.getNotes();
-			
-		this.notesView.renderNotes(notes);
+		this.noteEditView = noteEditView;
+		notesView.notesController = this;
 	}
 
-	onSearchClick(str) {
-		if (!str) {
-			this.renderNotes();
-			return;
+	renderNotes() {
+		const { category, query } = this.notesView;
+		let notes = category === '1' ? this.notesMapper.getNotes() : this.notesMapper.getNotesByCategory(category);
+
+		if (query) {
+			const fuse = new Fuse(notes, {
+				keys: ['title', 'text'],
+				ignoreLocation: true,
+				threshold: 0.4,
+			});
+			notes = fuse.search(query).map(({ item }) => item);
 		}
 
-		const fuse = new Fuse(this.notesMapper.getNotes(), {
-			keys: ["title", "text"]
-		});
-
-		let result = fuse.search(str);
-		let notes = result.map((el) => el.item);
 		this.notesView.renderNotes(notes);
 	}
 
-	onCategoryClick(category) {
-		this.renderNotes(category);
+	onNoteClick(id, trigger) {
+		const note = this.notesMapper.getNoteById(id);
+		if (note) {
+			this.noteEditView.render(note, trigger);
+		}
 	}
 
-	onNoteClick(id) {
-		let note = this.notesMapper.getNoteById(id);
-		let noteEditView = this.createNoteEdit();
-		noteEditView.render(note);
+	onCreateClick(trigger) {
+		const note = new Note(null, '', '', this.notesView.category, '1');
+		this.noteEditView.render(note, trigger);
 	}
 
-	onCreateClick(category) {
-		let note = new Note(null, null, null, category);
-		let noteEditView = this.createNoteEdit();
-		noteEditView.render(note);
-	}
-
-	createNoteEdit() {
-		let noteEditView = new NoteEditView();
-		let noteEditController = new NoteEditController(this.notesMapper, noteEditView);
-		noteEditController.setNotesView(this.notesView);
-		return noteEditView;
+	refreshAfterSave(created) {
+		if (created && this.notesView.query) {
+			this.notesView.resetSearch();
+		}
+		this.renderNotes();
 	}
 }

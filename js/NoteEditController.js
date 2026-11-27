@@ -1,37 +1,31 @@
 export default class NoteEditController {
-	constructor(notesMapper, noteEditView) {
+	constructor(notesMapper, notesController, noteEditView) {
 		this.notesMapper = notesMapper;
-		this.noteEditView = noteEditView;
-		this.noteEditView.noteEditController = this;
-	}
-
-	setNotesView(notesView) {
-		this.notesView = notesView;
+		this.notesController = notesController;
+		noteEditView.noteEditController = this;
 	}
 
 	onDeleteClick(id) {
 		this.notesMapper.delete(id);
-		this.notesView.deleteNote(id);
+		this.notesController.refreshAfterSave(false);
 	}
 
 	onDoneClick(note) {
-		//delete
-		if(note.id && !note.title && !note.text) {
-			this.notesMapper.delete(note.id);
-			this.notesView.deleteNote(note.id);	
-		} 
-		//update
-		else if (note.id && note.validate()) {
-			this.notesMapper.update(note);
-			this.notesView.updateNote(note);
-		}
-		//create 
-		else if (note.validate()) {
-			if (this.notesView.search) {
-				this.notesView.resetAll();	
+		if (!note.validate()) {
+			if (note.id !== null) {
+				this.onDeleteClick(note.id);
 			}
-			this.notesMapper.create(note);
-			this.notesView.renderNote(note);
+			return true;
 		}
-	}	
+
+		const created = note.id === null;
+		if (created) {
+			this.notesMapper.create(note);
+		} else if (!this.notesMapper.update(note)) {
+			return false;
+		}
+
+		this.notesController.refreshAfterSave(created);
+		return true;
+	}
 }

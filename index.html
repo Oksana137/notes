@@ -1,49 +1,70 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 	<head>
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="description" content="A browser-based notes app that demonstrates MVC with vanilla JavaScript.">
+		<link rel="icon" type="image/svg+xml" href="icons/loggo.svg">
 		<link rel="stylesheet" href="css/style.css">
 		<title>Notes</title>
 	</head>
 	<body>
 		<header>
-			<div class="loggo">
-			</div>
+			<h1 class="loggo"><span class="visually-hidden">Notes</span></h1>
 		</header>
+		<p id="storage-error" class="error-message content-container" role="alert" hidden></p>
 		<main>
-			<div class="content-container">
-				<div class="search-container">
-					<input class="search-input" type="text" placeholder="Search for notes">
-					<div class="search-icon">
-					</div>
-				</div>
-			</div>
+			<form class="search-container content-container" role="search">
+				<input class="search-input" type="search" aria-label="Search notes" placeholder="Search for notes">
+				<button class="search-icon" type="submit" aria-label="Search"></button>
+			</form>
 
-			<div class="categories-container">
-				<ul class="categories"> 
-					<li data-id="1" class="selected">All</li>
-					<li data-id="2">Important</li>
-					<li data-id="3">Lecture notes</li>
-					<li data-id="4">To do lists</li>
-					<li data-id="5">Shopping</li>
+			<nav class="categories-container" aria-label="Note categories">
+				<ul class="categories">
+					<li><button type="button" data-id="1" aria-pressed="true">All</button></li>
+					<li><button type="button" data-id="2" aria-pressed="false">Important</button></li>
+					<li><button type="button" data-id="3" aria-pressed="false">Lecture notes</button></li>
+					<li><button type="button" data-id="4" aria-pressed="false">To do lists</button></li>
+					<li><button type="button" data-id="5" aria-pressed="false">Shopping</button></li>
 				</ul>
-			</div>
+			</nav>
 
 			<div class="content-container notes-container">
-				<!-- for Masonry: delete first element -> all in one column -->
-				<div class="note-container"> </div>
+				<div class="grid-sizer" aria-hidden="true"></div>
 			</div>
+			<p class="content-container empty-state" role="status"></p>
 
-			<div class="add-note-btn">
-			</div>
+			<button class="add-note-btn" type="button" aria-label="Add note"></button>
 
-			<div class="data-overlay">
-			</div>
+			<dialog class="note-editing" aria-labelledby="editor-heading">
+				<h2 id="editor-heading" class="visually-hidden">Note editor</h2>
+				<div class="nav-bar">
+					<button id="cancel" class="back-container" type="button" aria-label="Back to notes without saving">
+						<span class="arrow" aria-hidden="true"></span>
+						Notes
+					</button>
+					<div class="color-palette" role="group" aria-label="Note color">
+						<button type="button" data-color="1" aria-label="Blue" aria-pressed="true"></button>
+						<button type="button" data-color="2" aria-label="Pink" aria-pressed="false"></button>
+						<button type="button" data-color="3" aria-label="Yellow" aria-pressed="false"></button>
+						<button type="button" data-color="4" aria-label="Green" aria-pressed="false"></button>
+						<button type="button" data-color="5" aria-label="Peach" aria-pressed="false"></button>
+					</div>
+					<div class="update-container">
+						<button id="done" type="button">Done</button>
+						<button id="delete" type="button" aria-label="Delete note" hidden></button>
+					</div>
+				</div>
+
+				<div class="note-content">
+					<p id="editor-error" class="error-message" role="alert" hidden></p>
+					<textarea class="title-txt-area" rows="1" maxlength="100" aria-label="Note title" placeholder="Untitled" autofocus></textarea>
+					<textarea class="txt-txt-area" rows="1" maxlength="2000" aria-label="Note text" placeholder="Please type the note..."></textarea>
+				</div>
+			</dialog>
 		</main>
 
-	 	<script src="https://unpkg.com/masonry-layout@4/dist/masonry.pkgd.min.js"></script>
-	 	<script src="https://cdn.jsdelivr.net/npm/fuse.js/dist/fuse.js"></script>
-	 	<script type="module" src="js/script.js"></script>
+		<script src="vendor/masonry.pkgd.min.js" defer></script>
+		<script type="module" src="js/script.js"></script>
 	</body>
 </html>
