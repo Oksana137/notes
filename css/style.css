@@ -1,4 +1,5 @@
 :root {
+	--app-width: 440px;
 	--ink: #1F2937;
 	--border: #ECECEC;
 	--note-blue: #D9E8FC;
@@ -15,6 +16,8 @@
 }
 
 body {
+	max-width: var(--app-width);
+	margin-inline: auto;
 	color: var(--ink);
 	font-family: Roboto, Arial, sans-serif;
 }
@@ -117,7 +120,7 @@ main {
 
 .add-note-btn {
 	position: fixed;
-	right: 23px;
+	right: max(23px, calc((100% - var(--app-width)) / 2 + 23px));
 	bottom: 34px;
 	width: 61px;
 	height: 61px;
@@ -135,13 +138,6 @@ main {
 	.grid-sizer,
 	.note-container {
 		width: calc((100% - 14px) / 2);
-	}
-}
-
-@media (min-width: 767px) {
-	.grid-sizer,
-	.note-container {
-		width: calc((100% - 28px) / 3);
 	}
 }
 
@@ -217,8 +213,9 @@ main {
 
 .note-editing {
 	position: fixed;
-	inset: 100px 23px 30px;
-	width: calc(100% - 46px);
+	inset: 100px 0 30px;
+	width: calc(min(100%, var(--app-width)) - 46px);
+	margin-inline: auto;
 	height: calc(100% - 130px);
 	height: calc(100dvh - 130px);
 	max-width: none;
@@ -320,8 +317,8 @@ main {
 
 @media (max-width: 420px), (max-height: 500px) {
 	.note-editing {
-		inset: 16px 12px;
-		width: calc(100% - 24px);
+		inset: 16px 0;
+		width: calc(min(100%, var(--app-width)) - 24px);
 		height: calc(100% - 32px);
 		height: calc(100dvh - 32px);
 	}
