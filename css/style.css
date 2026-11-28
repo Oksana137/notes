@@ -301,9 +301,14 @@ main {
 }
 
 .title-txt-area {
+	background-color: transparent;
 	font-size: 24px;
 	font-weight: 700;
 	line-height: 36px;
+}
+
+.title-txt-area:focus-visible {
+	outline: none;
 }
 
 .txt-txt-area {
